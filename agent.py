@@ -26,13 +26,22 @@ def _get_client() -> genai.Client:
     return _client
 
 
+def _extract_text(content) -> str:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "".join(block.get("text", "") for block in content if isinstance(block, dict))
+    return str(content)
+
+
 def respond(message: str, history: list) -> str:
     client = _get_client()
 
     contents = []
     for turn in history:
         role = "user" if turn["role"] == "user" else "model"
-        contents.append(types.Content(role=role, parts=[types.Part(text=turn["content"])]))
+        text = _extract_text(turn["content"])
+        contents.append(types.Content(role=role, parts=[types.Part(text=text)]))
     contents.append(types.Content(role="user", parts=[types.Part(text=message)]))
 
     try:
